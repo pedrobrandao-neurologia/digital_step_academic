@@ -1,13 +1,14 @@
 {
-  "name": "o-passo-digital",
-  "version": "2.0.0",
+  "name": "marchakin",
+  "version": "2.1.0",
   "private": true,
   "description": "Análise quantitativa da marcha com sensores inerciais do smartphone (PWA)",
   "scripts": {
     "test": "node tests/run-tests.js",
     "serve": "http-server -p 8080 .",
     "smoke": "node tests/smoke.js",
-    "icons": "node tests/make-icons.js"
+    "icons": "node tests/make-icons.js",
+    "collect": "node tests/collect.js"
   },
   "devDependencies": {
     "http-server": "^14.1.1",

@@ -1,9 +1,9 @@
-/* O Passo Digital — camada de interface (app.js) */
+/* MarchaKin (antes O Passo Digital) — camada de interface (app.js) */
 (function () {
   'use strict';
 
   const $ = (id) => document.getElementById(id);
-  const APP_VERSION = '2.0.0';
+  const APP_VERSION = '2.1.0';
 
   // ------------------------------------------------------------------
   // Estado
@@ -20,7 +20,9 @@
     wakeLock: null,
   };
 
-  const isIOS = typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
+  // requestPermission não identifica iOS: o Chrome atual também a expõe. São perguntas separadas.
+  const needsPermission = typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   state.sensors.isIOS = isIOS;
   // Convenção de sinal: o WebKit reporta accelerationIncludingGravity com sinal invertido em relação à especificação W3C.
   const ACC_SIGN = isIOS ? -1 : 1;
@@ -54,46 +56,32 @@
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const flagText = { ok: 'dentro da referência', warn: 'limítrofe', alert: 'fora da referência', na: 'informativo' };
 
-  // Controles segmentados com indicador deslizante
+  // Seletores de opção
   function setupSegmented(id, key, onChange) {
-    const seg = $(id), thumb = seg.querySelector('.thumb');
+    const seg = $(id);
     const buttons = Array.from(seg.querySelectorAll('button'));
-    const update = (animate) => {
-      const active = buttons.find((b) => b.getAttribute('aria-pressed') === 'true') || buttons[0];
-      const idx = buttons.indexOf(active);
-      const w = 100 / buttons.length;
-      if (!animate) thumb.style.transition = 'none';
-      thumb.style.width = `calc(${w}% - 4px)`;
-      thumb.style.transform = `translateX(${idx * 100}%)`;
-      thumb.style.marginLeft = `${idx * 4 / buttons.length}px`;
-      if (!animate) requestAnimationFrame(() => { thumb.style.transition = ''; });
-    };
     const select = (b) => {
       if (b.getAttribute('aria-pressed') === 'true') return;
       buttons.forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
       state.settings[key] = isNaN(Number(b.dataset.value)) ? b.dataset.value : Number(b.dataset.value);
-      update(true);
       saveSettings();
       if (onChange) onChange(state.settings[key]);
     };
-    // resposta no toque (pointerdown) e também por teclado (click)
-    buttons.forEach((b) => { b.addEventListener('pointerdown', () => select(b)); b.addEventListener('click', () => select(b)); });
-    seg.setValue = (v) => { buttons.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.value) === String(v) ? 'true' : 'false')); state.settings[key] = v; update(false); };
-    update(false);
-    window.addEventListener('resize', () => update(false));
+    buttons.forEach((b) => b.addEventListener('click', () => select(b)));
+    seg.setValue = (v) => { buttons.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.value) === String(v) ? 'true' : 'false')); state.settings[key] = v; };
     return seg;
   }
 
   function saveSettings() {
     try {
-      localStorage.setItem('passo.settings', JSON.stringify({
+      localStorage.setItem('marchakin.settings', JSON.stringify({
         ...state.settings, personId: $('personId').value, height: $('height').value, legLength: $('legLength').value, age: $('age').value, sex: $('sex').value,
       }));
     } catch (e) { /* ignore */ }
   }
   function loadSettings() {
     try {
-      const s = JSON.parse(localStorage.getItem('passo.settings') || '{}');
+      const s = JSON.parse(localStorage.getItem('marchakin.settings') || localStorage.getItem('passo.settings') || '{}');
       if (s.position) $('positionSeg').setValue(s.position);
       if (s.duration) $('durationSeg').setValue(s.duration);
       if (s.delay) $('delaySeg').setValue(s.delay);
@@ -119,7 +107,7 @@
   // Sensores
   // ------------------------------------------------------------------
   async function requestPermission() {
-    if (!isIOS) return typeof DeviceMotionEvent !== 'undefined';
+    if (!needsPermission) return typeof DeviceMotionEvent !== 'undefined';
     try {
       const r = await DeviceMotionEvent.requestPermission();
       return r === 'granted';
@@ -188,8 +176,8 @@
     bar.style.strokeDashoffset = String(RING_LEN * (1 - Math.max(0, Math.min(1, frac))));
     bar.classList.toggle('countdown', cls === 'countdown');
   }
-  function openSheet() { $('scrim').classList.add('open'); $('sheet').classList.add('open'); document.body.style.overflow = 'hidden'; }
-  function closeSheet() { $('scrim').classList.remove('open'); $('sheet').classList.remove('open'); document.body.style.overflow = ''; }
+  function openSheet() { $('scrim').classList.add('open'); $('sheet').classList.add('open'); document.body.classList.add('is-locked'); $('appRoot').inert = true; $('stopBtn').focus(); }
+  function closeSheet() { $('scrim').classList.remove('open'); $('sheet').classList.remove('open'); document.body.classList.remove('is-locked'); $('appRoot').inert = false; $('startBtn').focus({ preventScroll: true }); }
   async function acquireWakeLock() { try { if (navigator.wakeLock) state.wakeLock = await navigator.wakeLock.request('screen'); } catch (e) { /* ignore */ } }
   function releaseWakeLock() { try { if (state.wakeLock) { state.wakeLock.release(); state.wakeLock = null; } } catch (e) { /* ignore */ } }
   function clearTimers() { timers.forEach(clearTimeout); timers = []; if (rafId) cancelAnimationFrame(rafId); rafId = null; }
@@ -322,7 +310,7 @@
         state.results = null;
         hideResults();
         $('warningsSection').classList.remove('hidden');
-        $('warningsBox').className = 'callout error';
+        $('warningsBox').className = 'c-notice c-notice--error';
         $('warningsBox').innerHTML = `<div><strong>Não foi possível concluir a análise.</strong><br>${esc(err.message || err)}</div>`;
         $('warningsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -335,7 +323,7 @@
     // avisos
     if (res.warnings.length) {
       $('warningsSection').classList.remove('hidden');
-      $('warningsBox').className = 'callout warn';
+      $('warningsBox').className = 'c-notice c-notice--warning';
       $('warningsBox').innerHTML = `<div><strong>Observações sobre o registro</strong><ul>${res.warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>`;
     } else $('warningsSection').classList.add('hidden');
 
@@ -346,7 +334,7 @@
       : ['gaitSpeed', 'cadence', 'stepLength', 'strideTimeCV'];
     $('tiles').innerHTML = tileDefs.map((id) => {
       const def = GA.metric(id);
-      return `<div class="tile"><div class="k">${esc(def.label)}</div><div class="v">${fmt(m[id], def.digits)}<small> ${esc(def.unit)}</small></div><span class="status ${f[id]}">${flagText[f[id]]}</span></div>`;
+      return `<div class="l-col c-tile c-figure" style="--col-sm:2;--col-md:4;--col-lg:4"><p class="t-label">${esc(def.label)}</p><p class="t-figure">${fmt(m[id], def.digits)} <small>${esc(def.unit)}</small></p><span class="status ${f[id]}">${flagText[f[id]]}</span></div>`;
     }).join('');
 
     // lista por domínio
@@ -355,7 +343,7 @@
     for (const d of domains) {
       const defs = GA.METRICS.filter((x) => x.domain === d && Number.isFinite(m[x.id]));
       if (!defs.length) continue;
-      html += `<div class="domain-title">${esc(d)}</div>`;
+      html += `<h3 class="c-metrics__title">${esc(d)}</h3>`;
       for (const def of defs) {
         html += `<div class="metric"><span class="name">${esc(def.label)}</span><span class="val">${fmt(m[def.id], def.digits)}<small> ${esc(def.unit)}</small></span><span class="ref">${esc(def.ref)}</span><span class="status ${f[def.id]}">${flagText[f[def.id]]}</span></div>`;
       }
@@ -376,32 +364,37 @@
 
   function renderReport(res) {
     const p = res.participant;
-    const head = `<p class="meta">${esc(p.personId || 'Sem identificação')} · ${new Date(p.collectedAt).toLocaleString('pt-BR')} · ${p.age ? p.age + ' anos' : 'idade não informada'}${p.sex ? ' · ' + (p.sex === 'F' ? 'feminino' : 'masculino') : ''}${p.heightCm ? ' · ' + fmt(p.heightCm, 1) + ' cm' : ''}${p.demo ? ' · <strong>dados simulados</strong>' : ''}</p>`;
+    const head = `<p class="t-label">${esc(p.personId || 'Sem identificação')} · ${new Date(p.collectedAt).toLocaleString('pt-BR')} · ${p.age ? p.age + ' anos' : 'idade não informada'}${p.sex ? ' · ' + (p.sex === 'F' ? 'feminino' : 'masculino') : ''}${p.heightCm ? ' · ' + fmt(p.heightCm, 1) + ' cm' : ''}${p.demo ? ' · <strong>dados simulados</strong>' : ''}</p>`;
     let html = head;
     for (const sec of res.report.sections) {
-      html += `<h3>${esc(sec.title)}</h3>`;
+      html += `<section class="c-report__section${sec.table ? ' c-report__section--wide' : ''}"><h3>${esc(sec.title)}</h3>`;
       if (sec.paragraphs) html += sec.paragraphs.map((t) => `<p>${esc(t)}</p>`).join('');
       if (sec.table) {
-        html += `<div class="table-scroll"><table class="data"><thead><tr><th>Domínio</th><th style="text-align:left">Parâmetro</th><th>Valor</th><th>Status</th></tr></thead><tbody>`;
-        html += sec.table.map((r) => `<tr><td>${esc(r.domain)}</td><td style="text-align:left">${esc(r.label)}</td><td>${r.value} ${esc(r.unit)}</td><td><span class="status ${r.flag}">${flagText[r.flag]}</span></td></tr>`).join('');
+        html += '<div class="c-table-wrap"><table class="c-table c-table--report"><thead><tr><th scope="col">Parâmetro</th><th scope="col" class="is-num">Valor</th><th scope="col">Situação</th></tr></thead><tbody>';
+        let domain = null;
+        for (const r of sec.table) {
+          if (r.domain !== domain) { domain = r.domain; html += `<tr class="is-group"><th colspan="3" scope="rowgroup">${esc(domain)}</th></tr>`; }
+          html += `<tr><td>${esc(r.label)}</td><td class="is-num">${r.value} ${esc(r.unit)}</td><td><span class="status ${r.flag}">${flagText[r.flag]}</span></td></tr>`;
+        }
         html += '</tbody></table></div>';
       }
+      html += '</section>';
     }
     $('reportBox').innerHTML = html;
     // tabela por passada
-    const rows = res.strides.map((s) => `<tr class="${s.valid ? '' : 'invalid'}"><td>${s.index + 1}</td><td>${fmt(s.tStart, 2)}</td><td>${fmt(s.duration, 3)}</td><td>${fmt(s.stepTimes[0], 3)} / ${fmt(s.stepTimes[1], 3)}</td><td>${fmt(s.length, 3)}</td><td>${fmt(s.hrV, 2)}</td><td>${fmt(s.doubleSupportPct, 1)}</td><td>${s.valid ? 'sim' : esc(s.reason)}</td></tr>`).join('');
-    $('strideTableWrap').innerHTML = `<table class="data"><thead><tr><th>#</th><th>Início (s)</th><th>Passada (s)</th><th>Passos (s)</th><th>Compr. (m)</th><th>HR-V</th><th>Duplo apoio (%)</th><th>Válida</th></tr></thead><tbody>${rows}</tbody></table>`;
+    const rows = res.strides.map((s) => `<tr class="${s.valid ? '' : 'is-invalid'}"><td>${s.index + 1}</td><td class="is-num">${fmt(s.tStart, 2)}</td><td class="is-num">${fmt(s.duration, 3)}</td><td class="is-num">${fmt(s.stepTimes[0], 3)} / ${fmt(s.stepTimes[1], 3)}</td><td class="is-num">${fmt(s.length, 3)}</td><td class="is-num">${fmt(s.hrV, 2)}</td><td class="is-num">${fmt(s.doubleSupportPct, 1)}</td><td>${s.valid ? 'sim' : esc(s.reason)}</td></tr>`).join('');
+    $('strideTableWrap').innerHTML = `<table class="c-table"><thead><tr><th scope="col">#</th>${['Início (s)', 'Passada (s)', 'Passos (s)', 'Compr. (m)', 'HR-V', 'Duplo apoio (%)'].map((t) => `<th scope="col" class="is-num">${t}</th>`).join('')}<th scope="col">Válida</th></tr></thead><tbody>${rows}</tbody></table>`;
   }
 
   // ------------------------------------------------------------------
   // Gráficos (Chart.js)
   // ------------------------------------------------------------------
+  // o canvas não herda CSS: as cores e a fonte são lidas dos tokens
+  const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   function chartColors() {
-    const dark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     return {
-      blue: dark ? '#0A84FF' : '#007AFF', red: dark ? '#FF453A' : '#FF3B30', gray: dark ? 'rgba(235,235,245,0.3)' : 'rgba(60,60,67,0.3)',
-      grid: dark ? 'rgba(84,84,88,0.5)' : 'rgba(60,60,67,0.15)', text: dark ? 'rgba(235,235,245,0.6)' : 'rgba(60,60,67,0.6)',
-      band: dark ? 'rgba(235,235,245,0.10)' : 'rgba(60,60,67,0.10)', bg: dark ? '#1C1C1E' : '#FFFFFF',
+      blue: token('--interactive'), red: token('--support-error'), gray: token('--border-strong-01'),
+      grid: token('--border-subtle-00'), text: token('--text-secondary'), band: token('--border-subtle-01'), bg: token('--layer-01'),
     };
   }
   function destroyCharts() { for (const k in state.charts) { try { state.charts[k].destroy(); } catch (e) { /* ignore */ } } state.charts = {}; }
@@ -411,12 +404,12 @@
       responsive: true, maintainAspectRatio: false, animation: false, normalized: true,
       interaction: { mode: 'nearest', axis: 'x', intersect: false },
       plugins: {
-        legend: { display: true, position: 'bottom', labels: { color: c.text, boxWidth: 10, boxHeight: 10, usePointStyle: true, font: { size: 11 } } },
+        legend: { display: true, position: 'bottom', labels: { color: c.text, boxWidth: 10, boxHeight: 10, usePointStyle: true, font: { size: 12 } } },
         tooltip: { backgroundColor: c.bg, titleColor: c.text, bodyColor: c.text, borderColor: c.grid, borderWidth: 1, padding: 8, displayColors: false },
       },
       scales: {
-        x: { type: 'linear', title: { display: true, text: xTitle, color: c.text, font: { size: 11 } }, ticks: { color: c.text, font: { size: 11 }, maxTicksLimit: 8 }, grid: { color: c.grid, drawTicks: false }, border: { display: false } },
-        y: { title: { display: true, text: yTitle, color: c.text, font: { size: 11 } }, ticks: { color: c.text, font: { size: 11 }, maxTicksLimit: 6 }, grid: { color: c.grid, drawTicks: false }, border: { display: false } },
+        x: { type: 'linear', title: { display: true, text: xTitle, color: c.text, font: { size: 12 } }, ticks: { color: c.text, font: { size: 12 }, maxTicksLimit: 8 }, grid: { color: c.grid, drawTicks: false }, border: { display: false } },
+        y: { title: { display: true, text: yTitle, color: c.text, font: { size: 12 } }, ticks: { color: c.text, font: { size: 12 }, maxTicksLimit: 6 }, grid: { color: c.grid, drawTicks: false }, border: { display: false } },
       },
     };
   }
@@ -445,6 +438,8 @@
   function renderCharts(res) {
     if (typeof Chart === 'undefined') return;
     destroyCharts();
+    Chart.defaults.font.family = token('--font-sans');
+    Chart.defaults.locale = 'pt-BR';
     const c = chartColors();
     const sig = res.signals, fs = res.session.fs;
     const bands = res.steps.filter((s) => !s.valid).map((s) => [s.tStart, s.tEnd]);
@@ -533,7 +528,7 @@
     const r = state.results;
     const t0 = state.samples[0].t;
     const payload = {
-      app: 'O Passo Digital', version: APP_VERSION, analysisVersion: r.version, participant: r.participant, session: r.session, metrics: r.metrics, flags: r.flags,
+      app: 'MarchaKin', version: APP_VERSION, analysisVersion: r.version, participant: r.participant, session: r.session, metrics: r.metrics, flags: r.flags,
       steps: r.steps, strides: r.strides, warnings: r.warnings, report: r.report,
       raw: state.samples.map((s) => [+(s.t - t0).toFixed(4), +s.ax.toFixed(4), +s.ay.toFixed(4), +s.az.toFixed(4), Number.isFinite(s.gx) ? +s.gx.toFixed(3) : null, Number.isFinite(s.gy) ? +s.gy.toFixed(3) : null, Number.isFinite(s.gz) ? +s.gz.toFixed(3) : null]),
       rawColumns: ['t_s', 'acc_x', 'acc_y', 'acc_z', 'gyro_x', 'gyro_y', 'gyro_z'],
@@ -543,33 +538,40 @@
 
   // ---- PDF
   const pdfSafe = (s) => String(s).replace(/≈/g, '~').replace(/≥/g, '>=').replace(/≤/g, '<=').replace(/→/g, '->').replace(/[−–—]/g, '-').replace(/Δ/g, 'delta').replace(/σ/g, 'DP').replace(/·/g, '-').replace(/[“”]/g, '"').replace(/’/g, "'").replace(/…/g, '...').replace(/↔/g, '<->');
+  // o PDF tem fundo branco: os gráficos são redesenhados no tema claro e depois restaurados
   function buildPDF() {
+    const root = document.documentElement, theme = root.dataset.theme;
+    root.dataset.theme = 'light'; renderCharts(state.results);
+    try { return composePDF(); }
+    finally { if (theme) root.dataset.theme = theme; else delete root.dataset.theme; renderCharts(state.results); }
+  }
+  function composePDF() {
     const { jsPDF } = window.jspdf;
     const r = state.results, GA = window.GaitAnalysis, p = r.participant, s = r.session, m = r.metrics;
     const doc = new jsPDF({ unit: 'mm', format: 'a4' });
     const W = 210, L = 14, R = 196;
-    let y = 18;
+    let y = 21;
     const ensure = (h) => { if (y + h > 282) { doc.addPage(); y = 18; } };
     const text = (str, size, style, color) => {
-      doc.setFontSize(size).setFont('helvetica', style || 'normal').setTextColor(...(color || [0, 0, 0]));
+      doc.setFontSize(size).setFont('helvetica', style || 'normal').setTextColor(...(color || [22, 22, 22]));
       const lines = doc.splitTextToSize(pdfSafe(str), R - L);
       for (const ln of lines) { ensure(size * 0.5); doc.text(ln, L, y); y += size * 0.45; }
     };
-    const h2 = (t) => { ensure(14); y += 4; doc.setDrawColor(0, 122, 255); doc.setLineWidth(0.6); doc.line(L, y - 3.5, L + 6, y - 3.5); text(t, 13, 'bold', [0, 0, 0]); y += 1; };
+    const h2 = (t) => { ensure(18); y += 7; doc.setDrawColor(15, 98, 254); doc.setLineWidth(0.6); doc.line(L, y - 5.5, L + 6, y - 5.5); text(t, 13, 'bold', [22, 22, 22]); y += 1; };
 
     // cabeçalho
-    doc.setFillColor(0, 122, 255); doc.rect(0, 0, W, 12, 'F');
-    doc.setTextColor(255, 255, 255).setFontSize(9).setFont('helvetica', 'bold').text('O PASSO DIGITAL  -  RELATORIO DE ANALISE DE MARCHA', L, 8);
+    doc.setFillColor(15, 98, 254); doc.rect(0, 0, W, 12, 'F');
+    doc.setTextColor(255, 255, 255).setFontSize(9).setFont('helvetica', 'bold').text('MARCHAKIN  -  RELATÓRIO DE ANÁLISE DA MARCHA', L, 8);
     text('Relatório de análise quantitativa da marcha', 18, 'bold');
     y += 1;
-    text(`Participante: ${p.personId || 'não identificado'}    Data: ${new Date(p.collectedAt).toLocaleString('pt-BR')}`, 10, 'normal', [60, 60, 67]);
-    text(`Idade: ${p.age ? p.age + ' anos' : '—'}    Sexo: ${p.sex === 'F' ? 'feminino' : p.sex === 'M' ? 'masculino' : '—'}    Estatura: ${p.heightCm ? fmt(p.heightCm, 1) + ' cm' : '—'}    Comprimento da perna: ${Number.isFinite(s.legLengthM) ? fmt(100 * s.legLengthM, 1) + ' cm' : '—'}`, 10, 'normal', [60, 60, 67]);
-    text(`Posição do sensor: ${s.position === 'lombar' ? 'lombar (L5)' : 'bolso (análise simplificada)'}    App v${APP_VERSION} / núcleo v${r.version}${p.demo ? '    *** DADOS SIMULADOS (DEMONSTRAÇÃO) ***' : ''}`, 10, 'normal', [60, 60, 67]);
+    text(`Participante: ${p.personId || 'não identificado'}    Data: ${new Date(p.collectedAt).toLocaleString('pt-BR')}`, 10, 'normal', [82, 82, 82]);
+    text(`Idade: ${p.age ? p.age + ' anos' : '—'}    Sexo: ${p.sex === 'F' ? 'feminino' : p.sex === 'M' ? 'masculino' : '—'}    Estatura: ${p.heightCm ? fmt(p.heightCm, 1) + ' cm' : '—'}    Comprimento da perna: ${Number.isFinite(s.legLengthM) ? fmt(100 * s.legLengthM, 1) + ' cm' : '—'}`, 10, 'normal', [82, 82, 82]);
+    text(`Posição do sensor: ${s.position === 'lombar' ? 'lombar (L5)' : 'bolso (análise simplificada)'}    App v${APP_VERSION} / núcleo v${r.version}${p.demo ? '    *** DADOS SIMULADOS (DEMONSTRAÇÃO) ***' : ''}`, 10, 'normal', [82, 82, 82]);
 
     // destaques
     h2('Síntese');
     const tiles = (s.position === 'bolso' ? ['cadence', 'strideTime', 'strideTimeCV', 'stepTimeAsym'] : ['gaitSpeed', 'cadence', 'stepLength', 'strideTimeCV']).map((id) => { const d = GA.metric(id); return [pdfSafe(d.label), `${fmt(m[id], d.digits)} ${d.unit}`, flagText[r.flags[id]]]; });
-    doc.autoTable({ startY: y, margin: { left: L, right: 14 }, head: [['Parâmetro', 'Valor', 'Status']], body: tiles, theme: 'grid', styles: { fontSize: 10, cellPadding: 2.2 }, headStyles: { fillColor: [0, 122, 255] }, columnStyles: { 1: { fontStyle: 'bold' } } });
+    doc.autoTable({ rowPageBreak: 'avoid', startY: y, margin: { left: L, right: 14 }, head: [['Parâmetro', 'Valor', 'Status']], body: tiles, theme: 'grid', styles: { fontSize: 10, cellPadding: 2.2 }, headStyles: { fillColor: [15, 98, 254] }, columnStyles: { 1: { fontStyle: 'bold' } } });
     y = doc.lastAutoTable.finalY + 4;
 
     // seções do relatório
@@ -578,8 +580,8 @@
       if (sec.paragraphs) for (const para of sec.paragraphs) { text(para, 10); y += 1.5; }
       if (sec.table) {
         const body = sec.table.map((row) => [pdfSafe(row.domain), pdfSafe(row.label), `${row.value} ${pdfSafe(row.unit)}`, pdfSafe(row.ref), flagText[row.flag]]);
-        doc.autoTable({ startY: y, margin: { left: L, right: 14 }, head: [['Domínio', 'Parâmetro', 'Valor', 'Referência', 'Status']], body, theme: 'striped', styles: { fontSize: 8, cellPadding: 1.8, overflow: 'linebreak' }, headStyles: { fillColor: [0, 122, 255] }, columnStyles: { 0: { cellWidth: 24 }, 1: { cellWidth: 40 }, 2: { cellWidth: 24, fontStyle: 'bold' }, 3: { cellWidth: 70 }, 4: { cellWidth: 24 } },
-          didParseCell: (d) => { if (d.section === 'body' && d.column.index === 4) { const fl = sec.table[d.row.index].flag; d.cell.styles.textColor = fl === 'alert' ? [255, 59, 48] : fl === 'warn' ? [200, 120, 0] : fl === 'ok' ? [40, 160, 80] : [120, 120, 128]; } } });
+        doc.autoTable({ rowPageBreak: 'avoid', startY: y, margin: { left: L, right: 14 }, head: [['Domínio', 'Parâmetro', 'Valor', 'Referência', 'Status']], body, theme: 'striped', styles: { fontSize: 8, cellPadding: 1.8, overflow: 'linebreak' }, headStyles: { fillColor: [15, 98, 254] }, columnStyles: { 0: { cellWidth: 24 }, 1: { cellWidth: 40 }, 2: { cellWidth: 24, fontStyle: 'bold' }, 3: { cellWidth: 70 }, 4: { cellWidth: 24 } },
+          didParseCell: (d) => { if (d.section === 'body' && d.column.index === 4) { const fl = sec.table[d.row.index].flag; d.cell.styles.textColor = fl === 'alert' ? [218, 30, 40] : fl === 'warn' ? [142, 106, 0] : fl === 'ok' ? [25, 128, 56] : [111, 111, 111]; } } });
         y = doc.lastAutoTable.finalY + 4;
       }
     }
@@ -606,7 +608,7 @@
     // tabela por passada
     h2('Anexo: passadas analisadas');
     const body = r.strides.map((st) => [st.index + 1, fmt(st.tStart, 2), fmt(st.duration, 3), `${fmt(st.stepTimes[0], 3)} / ${fmt(st.stepTimes[1], 3)}`, fmt(st.length, 3), fmt(st.hrV, 2), fmt(st.doubleSupportPct, 1), st.valid ? 'sim' : pdfSafe(st.reason)]);
-    doc.autoTable({ startY: y, margin: { left: L, right: 14 }, head: [['#', 'Início (s)', 'Passada (s)', 'Passos (s)', 'Compr. (m)', 'HR-V', 'Duplo apoio (%)', 'Válida']], body, theme: 'striped', styles: { fontSize: 7.5, cellPadding: 1.2 }, headStyles: { fillColor: [0, 122, 255] } });
+    doc.autoTable({ rowPageBreak: 'avoid', startY: y, margin: { left: L, right: 14 }, head: [['#', 'Início (s)', 'Passada (s)', 'Passos (s)', 'Compr. (m)', 'HR-V', 'Duplo apoio (%)', 'Válida']], body, theme: 'striped', styles: { fontSize: 7.5, cellPadding: 1.2 }, headStyles: { fillColor: [15, 98, 254] } });
     y = doc.lastAutoTable.finalY + 4;
 
     // metodologia
@@ -623,7 +625,7 @@
     ] : [
       `Aquisição: acelerômetro do smartphone (${fmt(s.fsRaw, 0)} Hz), reamostrado a ${s.fs} Hz. Modo bolso: magnitude do vetor de aceleração (independente da orientação), filtro passa-banda 0,5-3 Hz e detecção de picos; apenas parâmetros temporais e de regularidade são reportados.`,
     ];
-    for (const t of method) { text(t, 9, 'normal', [40, 40, 40]); y += 1; }
+    for (const t of method) { text(t, 9, 'normal', [22, 22, 22]); y += 1; }
     h2('Referências');
     const refs = [
       'McCamley J, Donati M, Grimpampi E, Mazzà C. Gait Posture 2012;36:316-8. doi:10.1016/j.gaitpost.2012.02.019',
@@ -640,16 +642,16 @@
       'Studenski S et al. JAMA 2011;305:50-8. doi:10.1001/jama.2010.1923',
       'Abellan van Kan G et al. J Nutr Health Aging 2009;13:881-9. doi:10.1007/s12603-009-0246-z',
     ];
-    for (const t of refs) { text(t, 8, 'normal', [60, 60, 67]); }
+    for (const t of refs) { text(t, 8, 'normal', [82, 82, 82]); }
     y += 2;
-    text('Este relatório é um instrumento complementar de avaliação quantitativa gerado automaticamente; não constitui diagnóstico e não substitui a avaliação clínica.', 8, 'italic', [120, 120, 128]);
+    text('Este relatório é um instrumento complementar de avaliação quantitativa gerado automaticamente; não constitui diagnóstico e não substitui a avaliação clínica.', 8, 'italic', [111, 111, 111]);
 
     // rodapé
     const pages = doc.internal.getNumberOfPages();
     for (let i = 1; i <= pages; i++) {
       doc.setPage(i);
-      doc.setFontSize(8).setTextColor(140, 140, 140).setFont('helvetica', 'normal');
-      doc.text(`O Passo Digital v${APP_VERSION}  -  ${pdfSafe(p.personId || 'sem identificação')}  -  ${new Date(p.collectedAt).toLocaleDateString('pt-BR')}`, L, 291);
+      doc.setFontSize(8).setTextColor(111, 111, 111).setFont('helvetica', 'normal');
+      doc.text(`MarchaKin v${APP_VERSION}  -  ${pdfSafe(p.personId || 'sem identificação')}  -  ${new Date(p.collectedAt).toLocaleDateString('pt-BR')}`, L, 291);
       doc.text(`${i} / ${pages}`, R, 291, { align: 'right' });
     }
     return doc;
@@ -710,7 +712,7 @@
       state.deferredInstall = null; $('installBtn').classList.add('hidden');
     });
     const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    if (isIOS && !standalone) $('iosInstallHint').classList.add('show');
+    if (isIOS && !standalone) $('iosInstallHint').classList.remove('hidden');
   }
 
   // ------------------------------------------------------------------
@@ -749,16 +751,13 @@
     $('jsonBtn').addEventListener('click', exportJSON);
     $('newBtn').addEventListener('click', () => { hideResults(); state.results = null; window.scrollTo({ top: 0, behavior: 'smooth' }); });
 
-    // barra de navegação compacta ao rolar
-    const nav = $('nav');
-    window.addEventListener('scroll', () => nav.classList.toggle('scrolled', window.scrollY > 40), { passive: true });
     // recolore gráficos ao mudar o tema
     if (window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (state.results) renderCharts(state.results); });
     // sem sensores no desktop: informa
     if (typeof DeviceMotionEvent === 'undefined') { $('sensorState').textContent = 'indisponíveis'; $('sensorInfo').textContent = 'Este navegador não expõe sensores de movimento; use a demonstração ou importe um registro.'; }
     $('versionInfo').textContent = `Versão ${APP_VERSION} · núcleo de análise ${window.GaitAnalysis ? window.GaitAnalysis.VERSION : '?'}`;
     setupPWA();
-    window.PassoDigital = { state, runAnalysis, buildPDF };
+    window.MarchaKin = { state, runAnalysis, buildPDF };
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

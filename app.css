@@ -1,0 +1,105 @@
+/* app.css — componentes próprios do MarchaKin. Só tokens de design/tokens.css; regras em DESIGN.md. */
+
+.is-hidden,.hidden{display:none !important}
+.icon{width:var(--size-icon-02);height:var(--size-icon-02);flex:none}
+
+/* Protocolo: lista numerada */
+.c-steps{list-style:none;counter-reset:passo;display:flex;flex-direction:column;gap:var(--space-05)}
+.c-steps>li{counter-increment:passo;display:grid;grid-template-columns:var(--size-xs) minmax(0,1fr);column-gap:var(--space-04)}
+.c-steps>li::before{content:counter(passo);display:flex;align-items:center;justify-content:center;width:var(--size-xs);height:var(--size-xs);border-radius:var(--radius-max);background:var(--button-secondary);color:var(--text-on-color);font:var(--type-label-01);letter-spacing:var(--tracking-01)}
+
+/* Campos lado a lado quando há espaço */
+.c-fields{display:grid;gap:var(--space-06) var(--space-05);align-items:start}
+@media (min-width:42rem){.c-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.c-fields__wide{grid-column:1 / -1}
+
+/* Seletor de opções */
+.c-switch{display:flex;border:var(--border-thin) solid var(--border-strong-01)}
+.c-switch button{flex:1 1 0;min-width:0;min-height:var(--size-control);padding-inline:var(--space-03);border:0;background:var(--layer-02);color:var(--text-primary);font:var(--type-control);letter-spacing:var(--tracking-control);cursor:pointer;touch-action:manipulation}
+.c-switch button+button{border-inline-start:var(--border-thin) solid var(--border-strong-01)}
+.c-switch button:hover{background:var(--layer-hover-01)}
+.c-switch button[aria-pressed="true"]{background:var(--button-secondary);color:var(--text-on-color)}
+
+/* Ações: empilhadas no celular, em linha a partir de md */
+.c-actions{display:grid;gap:var(--space-05)}
+.c-actions--tight{gap:var(--space-03)}
+@media (min-width:42rem){.c-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.c-actions--three{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Ação solta: o texto, não a caixa, fecha com a borda da grade */
+.c-btn--flush{align-self:flex-start;margin-inline-start:calc(var(--space-05) * -1)}
+
+/* Situação: ponto de cor sempre acompanhado de texto */
+.status{display:inline-flex;align-items:center;gap:var(--space-03);font:var(--type-label-01);letter-spacing:var(--tracking-01);color:var(--text-secondary);white-space:nowrap}
+.status::before{content:"";width:var(--space-03);height:var(--space-03);border-radius:var(--radius-max);background:var(--border-strong-01);flex:none}
+.status.ok::before{background:var(--support-success)}
+.status.warn::before{background:var(--support-warning)}
+.status.alert::before{background:var(--support-error)}
+.c-legend{display:flex;flex-wrap:wrap;gap:var(--space-03) var(--space-05)}
+
+/* Destaques */
+.c-figure{display:flex;flex-direction:column;gap:var(--space-03);justify-content:space-between}
+.c-figure .t-figure small{display:block;font:var(--type-body-01);letter-spacing:var(--tracking-02);color:var(--text-secondary);white-space:nowrap}
+
+@media (min-width:42rem){.c-figure .t-figure small{display:inline}}
+
+/* Parâmetros: 2 × 2 até md, quatro colunas a partir de lg */
+.c-metrics__title{font:var(--type-heading-02);letter-spacing:var(--tracking-00);padding-block:var(--space-06) var(--space-03);border-bottom:var(--border-thin) solid var(--border-strong-01)}
+.c-metrics__title:first-child{padding-top:var(--space-00)}
+.metric{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:var(--space-02) var(--space-05);align-items:baseline;padding-block:var(--space-04);border-bottom:var(--border-thin) solid var(--border-subtle-00)}
+.metric .val{font:var(--type-heading-02);letter-spacing:var(--tracking-00);font-variant-numeric:tabular-nums;text-align:end;white-space:nowrap}
+.metric .val small{font:var(--type-label-01);letter-spacing:var(--tracking-01);color:var(--text-secondary)}
+.metric .ref{font:var(--type-label-01);letter-spacing:var(--tracking-01);color:var(--text-secondary)}
+.metric .status{justify-self:end}
+@media (min-width:66rem){
+  .metric{grid-template-columns:minmax(0,5fr) minmax(0,3fr) minmax(0,6fr) minmax(0,3fr);column-gap:var(--space-06)}
+  .metric .status{justify-self:start}
+}
+
+/* Gráficos: a altura é do contêiner; o desenho é do Chart.js */
+.chart-wrap{position:relative;height:calc(var(--space-13) + var(--space-10))}
+
+/* Relatório */
+.c-report h3{font:var(--type-heading-02);letter-spacing:var(--tracking-00)}
+.c-report__section{display:flex;flex-direction:column;gap:var(--space-03);max-width:var(--measure)}
+.c-report__section--wide{max-width:none}
+.c-table--report td:first-child{white-space:normal}
+.c-table .is-group th{background:var(--layer-01);font:var(--type-heading-compact-01);text-align:start}
+.c-table .is-invalid td{color:var(--text-helper)}
+.c-table .is-num{white-space:nowrap}
+.c-table--report td{padding-block:var(--space-03)}
+.c-table--report .is-num,.c-table--report .status{white-space:normal}
+.c-table--report .status{align-items:baseline}
+@media (min-width:42rem){.c-table--report .is-num,.c-table--report .status{white-space:nowrap}}
+.c-disclosure summary{padding-block:var(--space-04);color:var(--link-primary);cursor:pointer}
+
+/* Painel de coleta: tela cheia no celular, centralizado a partir de md */
+body.is-locked{overflow:hidden}
+.scrim{position:fixed;inset:0;z-index:2;background:color-mix(in srgb,var(--background) 70%,transparent);visibility:hidden}
+.scrim.open{visibility:visible}
+.sheet{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;gap:var(--space-07);overflow-y:auto;visibility:hidden;background:var(--background);
+  padding:calc(var(--space-07) + env(safe-area-inset-top)) var(--grid-edge) calc(var(--space-07) + env(safe-area-inset-bottom))}
+.sheet.open{visibility:visible}
+.sheet__head{text-align:center;display:flex;flex-direction:column;gap:var(--space-03);min-height:var(--space-11)}
+.ring{position:relative;width:var(--space-13);height:var(--space-13);margin-inline:auto}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}
+.ring .track{stroke:var(--border-subtle-00)}
+.ring .bar{stroke:var(--interactive);stroke-dasharray:502.65;stroke-dashoffset:502.65}
+.ring .bar.countdown{stroke:var(--support-warning)}
+.ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:var(--type-heading-06);letter-spacing:var(--tracking-00);font-variant-numeric:tabular-nums}
+.live{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-05);text-align:center}
+.live b{display:block;font:var(--type-heading-02);letter-spacing:var(--tracking-00);color:var(--text-primary);font-variant-numeric:tabular-nums}
+@media (min-width:42rem){
+  .sheet{inset:50% auto auto 50%;transform:translate(-50%,-50%);width:calc(var(--space-13) * 3);max-height:100vh;border:var(--border-thin) solid var(--border-subtle-01);padding:var(--space-07)}
+}
+
+/* Aviso passageiro */
+.toast{position:fixed;inset-inline:var(--grid-edge);bottom:calc(var(--space-06) + env(safe-area-inset-bottom));z-index:4;width:fit-content;max-width:var(--measure);margin-inline:auto;padding:var(--space-04) var(--space-05);background:var(--button-secondary);color:var(--text-on-color);opacity:0;visibility:hidden;transition:opacity var(--duration-moderate) var(--ease-standard)}
+.toast.show{opacity:1;visibility:visible}
+
+.c-footer{border-top:var(--border-thin) solid var(--border-subtle-00);padding-top:var(--space-05)}
+
+@media print{
+  .c-header,.c-btn,.sheet,.scrim,.toast,.no-print{display:none !important}
+  .c-tile{border:var(--border-thin) solid var(--border-subtle-01)}
+}

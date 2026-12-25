@@ -1,10 +1,10 @@
-# O Passo Digital — Análise Quantitativa da Marcha
+# MarchaKin — Análise quantitativa da marcha
 
-![Status](https://img.shields.io/badge/status-v2.0-success.svg)
+![Status](https://img.shields.io/badge/status-v2.1-success.svg)
 ![PWA](https://img.shields.io/badge/PWA-offline-blue.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 
-**O Passo Digital** é um aplicativo web progressivo (PWA) que usa o acelerômetro e o giroscópio do smartphone fixado na região lombar (L5) para extrair parâmetros espaço-temporais, de variabilidade, assimetria, controle postural e suavidade da marcha, e gera um relatório clínico detalhado do período de marcha avaliado.
+**MarchaKin** (até a versão 2.0, *O Passo Digital*) é um aplicativo web progressivo (PWA) que usa o acelerômetro e o giroscópio do smartphone fixado na região lombar (L5) para extrair parâmetros espaço-temporais, de variabilidade, assimetria, controle postural e suavidade da marcha, e gera um relatório clínico detalhado do período de marcha avaliado.
 
 Todo o processamento ocorre no aparelho; nenhum dado sai do dispositivo.
 
@@ -39,7 +39,7 @@ Todo o processamento ocorre no aparelho; nenhum dado sai do dispositivo.
 4. **Coleta.** Escolha a duração (20 s a 2 min) e a contagem regressiva; toque em *Iniciar coleta*, permaneça parado durante a contagem e caminhe em linha reta ao sinal sonoro/vibratório. Curvas e passos atípicos são excluídos automaticamente.
 5. **Relatório.** Revise os resultados por domínio, os gráficos e a interpretação automática; exporte em PDF, CSV ou JSON, ou compartilhe o PDF.
 
-Sem sensores (computador), use *Demonstração com dados simulados* ou *Importar registro* (CSV/JSON exportados pelo próprio aplicativo).
+Sem sensores (computador), use *Ver demonstração simulada* ou *Importar CSV ou JSON* (arquivos exportados pelo próprio aplicativo).
 
 ---
 
@@ -145,6 +145,13 @@ Abaixo, para cada cálculo implementado: o que a literatura recomenda, como o ap
 | Relatório sem descrição do período analisado | Impossível auditar o trecho usado | Seção *Período de marcha avaliado* com trechos, passos válidos/excluídos, curvas, qualidade do sinal |
 | Dependência de CDN (Tailwind, Chart.js, jsPDF) e sem manifest/service worker | Não funcionava offline nem instalável | PWA completo com bibliotecas locais, manifest, service worker e ícones |
 
+## Mudanças na versão 2.1
+
+- Novo nome, MarchaKin. As configurações salvas no aparelho são mantidas.
+- Interface refeita sobre o IBM Carbon (`DESIGN.md`). O núcleo de análise não mudou.
+- **Sinal dos dados brutos.** O iPhone era reconhecido pela existência de `DeviceMotionEvent.requestPermission`, função que versões atuais do Chrome também expõem. Nelas, a aceleração em `brutos_*.csv` e `sessao_*.json` era gravada com sinal invertido e a sessão era marcada como iOS. As métricas não são afetadas. Para conferir um arquivo antigo de aparelho Android em retrato: a média de `acc_y` deve ser positiva (cerca de +9,8 m/s²).
+- O service worker apaga apenas os próprios caches; antes, apagava também os de outros aplicativos do mesmo domínio.
+
 ---
 
 ## Relatório do período de marcha avaliado
@@ -187,7 +194,10 @@ with(subset(passadas, valid == 1), c(media = mean(stride_time_s), cv = 100 * sd(
 ## Arquitetura e testes
 
 ```
-index.html            interface (HTML + CSS próprio, design system inspirado nas HIG da Apple)
+DESIGN.md             regras de design (IBM Carbon): grade, espaçamento, hierarquia, breakpoints
+design/               tokens, componentes base e fontes IBM Plex (não editar à mão)
+index.html            interface
+app.css               componentes próprios do app, só com tokens
 app.js                coleta de sensores, gráficos (Chart.js), relatório, exportações, PWA
 gait-analysis.js      núcleo de análise puro (browser e Node), simulador de marcha
 sw.js                 service worker (offline)
@@ -196,6 +206,7 @@ vendor/               Chart.js 4.4.1, jsPDF 2.5.1, jsPDF-AutoTable 3.5.23 (licen
 icons/                ícones PNG (192, 512, maskable, apple-touch-icon)
 tests/run-tests.js    testes do núcleo com sinais sintéticos (node tests/run-tests.js)
 tests/smoke.js        teste de fumaça da interface em Chromium headless (Playwright)
+tests/collect.js      coleta de ponta a ponta com sensores simulados (Android e iPhone)
 tests/make-icons.js   geração dos ícones
 ```
 
@@ -203,9 +214,14 @@ tests/make-icons.js   geração dos ícones
 node tests/run-tests.js          # 68 verificações: filtros, HR, autocorrelação, pipeline completo (Android/iOS, curvas, assimetria, sem giroscópio, bolso)
 npx http-server -p 8080 . &      # servidor local
 node tests/smoke.js              # demonstração, relatório, PDF, tema escuro, service worker, modo bolso
+node tests/collect.js            # permissão, contagem, coleta, sinal da gravidade e relatório
+
+# regras de design e verificação visual
+python3 .claude/skills/design-frontend/scripts/lint_tokens.py index.html app.css app.js
+python3 .claude/skills/design-frontend/scripts/verificar_visual.py index.html
 ```
 
-Design: fonte do sistema, listas agrupadas, controles segmentados com indicador deslizante, folha modal de coleta com anel de progresso, feedback no toque (escala 0,97), barra translúcida (`backdrop-filter`), tema claro/escuro automático e respeito a `prefers-reduced-motion`, `prefers-reduced-transparency` e `prefers-contrast`.
+Design: IBM Carbon em HTML e CSS puros, tema claro/escuro automático, alvos de toque de 48 px e respeito a `prefers-reduced-motion`. Valores literais de espaço, raio, fonte, dimensão e cor só existem em `design/tokens.css`.
 
 ---
 
