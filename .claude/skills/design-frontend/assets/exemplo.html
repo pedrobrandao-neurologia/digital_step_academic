@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sessões de registro</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="design/tokens.css">
+<link rel="stylesheet" href="design/base.css">
+</head>
+<body>
+<header class="c-header"><div class="c-header__inner">
+  <span class="c-header__name">Página de validação</span>
+  <button class="c-btn c-btn--ghost" type="button" id="tema">Trocar tema</button>
+</div></header>
+<main class="l-page l-stack l-stack--section">
+  <div class="l-stack l-stack--tight">
+    <h1 class="t-h1">Sessões de registro</h1>
+    <p class="t-body-lg t-muted t-measure">Dados fictícios, usados só para testar grade, espaçamento, formulário e tabela.</p>
+  </div>
+  <section class="l-grid l-grid--narrow" aria-label="Resumo">
+    <div class="l-col c-tile l-stack l-stack--tight" style="--col-sm:2;--col-md:4;--col-lg:4"><p class="t-label">Sessões</p><p class="t-figure" id="n">4</p></div>
+    <div class="l-col c-tile l-stack l-stack--tight" style="--col-sm:2;--col-md:4;--col-lg:4"><p class="t-label">Participantes</p><p class="t-figure" id="np">3</p></div>
+    <div class="l-col c-tile l-stack l-stack--tight" style="--col-sm:2;--col-md:4;--col-lg:4"><p class="t-label">Duração total</p><p class="t-figure" id="total">50 min</p></div>
+    <div class="l-col c-tile l-stack l-stack--tight" style="--col-sm:2;--col-md:4;--col-lg:4"><p class="t-label">A revisar</p><p class="t-figure" id="rev">1</p></div>
+  </section>
+  <div class="l-grid">
+    <section class="l-col l-stack" style="--col-lg:11" aria-labelledby="h-lista">
+      <h2 class="t-h2" id="h-lista">Sessões recentes</h2>
+      <div class="c-table-wrap" tabindex="0" role="region" aria-labelledby="h-lista">
+        <table class="c-table">
+          <thead><tr><th scope="col">Participante</th><th scope="col">Tarefa</th><th scope="col" class="is-num"><abbr title="minutos">Min</abbr></th><th scope="col">Situação</th></tr></thead>
+          <tbody id="linhas"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="l-col l-stack" style="--col-lg:5" aria-labelledby="h-nova">
+      <h2 class="t-h2" id="h-nova">Nova sessão</h2>
+      <form class="c-tile l-stack l-stack--loose" id="form" novalidate>
+        <div class="c-field"><label class="c-field__label" for="cod">Código do participante</label><input class="c-input" id="cod" autocomplete="off" aria-describedby="cod-msg"><p class="t-helper" id="cod-msg">Exemplo: P-004</p></div>
+        <div class="c-field"><label class="c-field__label" for="tar">Tarefa</label><select class="c-input" id="tar"><option>Espiral</option><option>Escrita</option><option>Repouso</option></select></div>
+        <div class="c-field"><label class="c-field__label" for="dur">Duração em minutos</label><input class="c-input" id="dur" type="number" inputmode="numeric" min="1" value="10"></div>
+        <button class="c-btn" type="submit" id="salvar">Adicionar sessão</button>
+      </form>
+      <p class="c-notice c-notice--success" id="ok" role="status" hidden>Sessão adicionada à tabela.</p>
+    </section>
+  </div>
+</main>
+<script>
+const $=i=>document.getElementById(i),dados=[['P-001','Espiral',12,'Concluída'],['P-002','Escrita',15,'Concluída'],['P-003','Repouso',8,'A revisar'],['P-001','Escrita',15,'Concluída']];
+function pintar(){
+  $('linhas').replaceChildren(...dados.map(d=>{const tr=document.createElement('tr');d.forEach((v,i)=>{const td=document.createElement('td');
+    if(i===2)td.className='is-num';
+    if(i===3){const s=document.createElement('span');s.className='c-tag'+(v==='A revisar'?'':' c-tag--neutral');s.textContent=v;td.append(s)}else td.textContent=v;tr.append(td)});return tr}));
+  $('n').textContent=dados.length;$('np').textContent=new Set(dados.map(d=>d[0])).size;
+  $('total').textContent=dados.reduce((a,d)=>a+d[2],0)+' min';$('rev').textContent=dados.filter(d=>d[3]==='A revisar').length;
+}
+$('form').addEventListener('submit',e=>{e.preventDefault();const c=$('cod'),m=$('cod-msg'),d=$('dur'),falta=!c.value.trim(),dur=Math.round(+d.value);
+  c.setAttribute('aria-invalid',falta);m.className=falta?'c-field__error':'t-helper';m.textContent=falta?'Informe o código do participante.':'Exemplo: P-004';
+  d.setAttribute('aria-invalid',!(dur>0));$('ok').hidden=true;if(falta){c.focus();return}if(!(dur>0)){d.focus();return}
+  dados.unshift([c.value.trim(),$('tar').value,dur,'A revisar']);pintar();c.value='';$('ok').hidden=false});
+$('tema').addEventListener('click',()=>{const r=document.documentElement,esc=r.dataset.theme?r.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;r.dataset.theme=esc?'light':'dark'});
+pintar();
+</script>
+</body>
+</html>

@@ -19,15 +19,16 @@ const path = require('path');
   await page.click('#demoBtn');
   await page.waitForSelector('#resultsSection:not(.hidden)', { timeout: 20000 });
   await page.waitForTimeout(500);
-  const tiles = await page.$$eval('#tiles .tile', (els) => els.map((e) => e.innerText.replace(/\n/g, ' | ')));
+  const tiles = await page.$$eval('#tiles .c-tile', (els) => els.map((e) => e.innerText.replace(/\n/g, ' | ')));
   console.log('tiles:', tiles);
   const nMetrics = await page.$$eval('#metricsList .metric', (els) => els.length);
   const nStrides = await page.$$eval('#strideTableWrap tbody tr', (els) => els.length);
   const reportText = await page.$eval('#reportBox', (e) => e.innerText);
   console.log(`métricas: ${nMetrics}, passadas na tabela: ${nStrides}, relatório: ${reportText.length} caracteres`);
   console.log(reportText.split('\n').slice(0, 6).join('\n'));
-  // PDF
-  const pdfInfo = await page.evaluate(() => { const doc = window.PassoDigital.buildPDF(); return { pages: doc.internal.getNumberOfPages(), bytes: doc.output('arraybuffer').byteLength, b64: doc.output('datauristring').split(',')[1] }; });
+  // PDF (gerado em tema escuro: os gráficos devem sair legíveis no papel)
+  await page.emulateMedia({ colorScheme: 'dark' });
+  const pdfInfo = await page.evaluate(() => { const doc = window.MarchaKin.buildPDF(); return { pages: doc.internal.getNumberOfPages(), bytes: doc.output('arraybuffer').byteLength, b64: doc.output('datauristring').split(',')[1] }; });
   require('fs').writeFileSync(path.join(__dirname, 'relatorio-demo.pdf'), Buffer.from(pdfInfo.b64, 'base64'));
   console.log('pdf:', { pages: pdfInfo.pages, bytes: pdfInfo.bytes });
   await page.screenshot({ path: path.join(__dirname, 'shot-results.png'), fullPage: true });
@@ -45,7 +46,7 @@ const path = require('path');
   await page.click('#positionSeg button[data-value="bolso"]');
   await page.click('#demoBtn');
   await page.waitForTimeout(1500);
-  const pocketTiles = await page.$$eval('#tiles .tile', (els) => els.map((e) => e.innerText.replace(/\n/g, ' | ')));
+  const pocketTiles = await page.$$eval('#tiles .c-tile', (els) => els.map((e) => e.innerText.replace(/\n/g, ' | ')));
   console.log('bolso:', pocketTiles);
   await browser.close();
   if (errors.length) { console.log('ERROS:\n' + errors.join('\n')); process.exit(1); }

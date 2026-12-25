@@ -1,5 +1,5 @@
 /*
- * O Passo Digital — núcleo de análise de marcha (gait-analysis.js)
+ * MarchaKin — núcleo de análise de marcha (gait-analysis.js)
  * ------------------------------------------------------------------
  * Módulo puro (sem DOM) que implementa o pipeline de processamento de sinais
  * inerciais do tronco (região lombar, L3-L5) para extração de parâmetros

@@ -1,0 +1,104 @@
+/* base.css — reset, layout e componentes. Nenhum valor literal: tudo vem de tokens.css. */
+@property --col-sm{syntax:"<integer>";inherits:false;initial-value:4}
+@property --col-md{syntax:"<integer>";inherits:false;initial-value:8}
+@property --col-lg{syntax:"<integer>";inherits:false;initial-value:16}
+
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100dvh;background:var(--background);color:var(--text-primary);font:var(--type-body-01);letter-spacing:var(--tracking-02)}
+img,svg,canvas,video{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;letter-spacing:inherit;color:inherit;border-radius:var(--radius-00)}
+ul,ol{list-style-position:inside}
+a{color:var(--link-primary)}
+:focus-visible{outline:var(--border-thick) solid var(--focus);outline-offset:calc(var(--border-thick) * -1)}
+[hidden]{display:none !important}
+
+/* Tipografia */
+.t-label{font:var(--type-label-01);letter-spacing:var(--tracking-01);color:var(--text-secondary)}
+.t-helper{font:var(--type-label-01);letter-spacing:var(--tracking-01);color:var(--text-helper)}
+.t-body{font:var(--type-body-01);letter-spacing:var(--tracking-02)}
+.t-body-lg{font:var(--type-body-02);letter-spacing:var(--tracking-00)}
+.t-code{font:var(--type-code-01);letter-spacing:var(--tracking-01)}
+.t-h1{font:var(--type-heading-04);letter-spacing:var(--tracking-00);text-wrap:balance}
+.t-h2{font:var(--type-heading-03);letter-spacing:var(--tracking-00);text-wrap:balance}
+.t-h3{font:var(--type-heading-02);letter-spacing:var(--tracking-00)}
+.t-figure{font:var(--type-heading-05);letter-spacing:var(--tracking-00);font-variant-numeric:tabular-nums}
+.t-muted{color:var(--text-secondary)}
+.t-measure{max-width:var(--measure)}
+@media (min-width:66rem){.t-h1{font:var(--type-heading-05)}}
+
+/* Layout */
+.l-page{width:100%;max-width:var(--grid-max);margin-inline:auto;
+  padding-inline:max(var(--grid-edge),env(safe-area-inset-left)) max(var(--grid-edge),env(safe-area-inset-right));
+  padding-block:var(--space-07) var(--space-10)}
+.l-grid{display:grid;grid-template-columns:repeat(var(--grid-columns),minmax(0,1fr));column-gap:var(--grid-gutter);row-gap:var(--space-07)}
+.l-grid--narrow{column-gap:var(--space-05);row-gap:var(--space-05)}
+.l-col{grid-column:span var(--col-sm);min-width:0}
+@media (min-width:42rem){.l-col{grid-column:span var(--col-md)}}
+@media (min-width:66rem){.l-col{grid-column:span var(--col-lg)}}
+/* A pilha controla a distância; os filhos não têm margem própria. */
+.l-stack{display:flex;flex-direction:column;gap:var(--space-05);min-width:0}
+.l-stack--tight{gap:var(--space-03)}
+.l-stack--loose{gap:var(--space-07)}
+.l-stack--section{gap:var(--space-09)}
+.l-cluster{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-05)}
+.l-cluster--between{justify-content:space-between}
+
+/* Cabeçalho */
+.c-header{position:sticky;top:0;z-index:1;background:var(--background);border-bottom:var(--border-thin) solid var(--border-subtle-00);padding-top:env(safe-area-inset-top)}
+.c-header__inner{display:flex;align-items:center;justify-content:space-between;gap:var(--space-05);min-height:var(--size-lg);width:100%;max-width:var(--grid-max);margin-inline:auto;
+  padding-inline:max(var(--grid-edge),env(safe-area-inset-left)) max(var(--grid-edge),env(safe-area-inset-right))}
+.c-header__name{font:var(--type-heading-compact-01);letter-spacing:var(--tracking-02)}
+/* O texto do botão, não a caixa dele, termina na borda da grade. */
+.c-header__inner>.c-btn--ghost:last-child{margin-inline-end:calc(var(--space-05) * -1)}
+
+/* Botão */
+.c-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--space-03);min-height:var(--size-control);padding-inline:var(--space-05);border:var(--border-thin) solid transparent;background:var(--button-primary);color:var(--text-on-color);font:var(--type-control);letter-spacing:var(--tracking-control);text-decoration:none;cursor:pointer;transition:background-color var(--duration-fast) var(--ease-standard)}
+.c-btn:hover{background:var(--button-primary-hover)}
+.c-btn:active{background:var(--button-primary-active)}
+.c-btn:focus-visible{box-shadow:inset 0 0 0 calc(var(--border-thick) * 2) var(--focus-inset)}
+.c-btn--secondary{background:var(--button-secondary)}
+.c-btn--secondary:hover,.c-btn--secondary:active{background:var(--button-secondary-hover)}
+.c-btn--ghost{background:transparent;color:var(--link-primary)}
+.c-btn--ghost:hover,.c-btn--ghost:active{background:var(--layer-hover-01)}
+.c-btn--danger{background:var(--button-danger)}
+.c-btn--danger:hover,.c-btn--danger:active{background:var(--button-danger-hover)}
+.c-btn:disabled{background:var(--border-subtle-01);color:var(--text-disabled);cursor:not-allowed}
+
+/* Campo */
+.c-field{display:flex;flex-direction:column;gap:var(--space-03);min-width:0}
+.c-field__label{font:var(--type-label-01);letter-spacing:var(--tracking-01);color:var(--text-secondary)}
+.c-input{width:100%;min-height:var(--size-control);padding-inline:var(--space-05);border:0;border-bottom:var(--border-thin) solid var(--border-strong-01);background-color:var(--field-01);font:var(--type-control);letter-spacing:var(--tracking-control)}
+/* Sem a aparência nativa, o texto do seletor alinha com o dos outros campos. */
+select.c-input{appearance:none;padding-inline-end:var(--space-08);background-repeat:no-repeat;background-size:var(--space-02) var(--space-02);
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);
+  background-position:right calc(var(--space-05) + var(--space-02)) center,right var(--space-05) center}
+select.c-input option{background:var(--layer-02);color:var(--text-primary)}
+textarea.c-input{min-height:var(--size-2xl);padding-block:var(--space-04);resize:vertical}
+.c-input::placeholder{color:var(--text-helper);opacity:1}
+.c-input[aria-invalid="true"]{outline:var(--border-thick) solid var(--support-error);outline-offset:calc(var(--border-thick) * -1)}
+.c-field__error{font:var(--type-label-01);letter-spacing:var(--tracking-01);color:var(--text-error)}
+
+/* Bloco */
+.c-tile{background:var(--layer-01);padding:var(--space-05);min-width:0}
+.c-tile .c-input{background-color:var(--layer-02)}
+
+/* Tabela: rola dentro do próprio contêiner */
+.c-table-wrap{overflow-x:auto;max-width:100%}
+.c-table{width:100%;border-collapse:collapse;font:var(--type-body-compact-01);letter-spacing:var(--tracking-02)}
+.c-table th,.c-table td{height:var(--size-lg);padding-inline:var(--space-04);text-align:start;border-bottom:var(--border-thin) solid var(--border-subtle-00)}
+.c-table th{background:var(--layer-selected-01);font:var(--type-heading-compact-01);white-space:nowrap}
+.c-table .is-num{text-align:end;font-variant-numeric:tabular-nums}
+.c-table tbody tr:hover{background:var(--layer-hover-01)}
+@media (min-width:42rem){.c-table th,.c-table td{padding-inline:var(--space-05)}}
+
+/* Etiqueta e aviso */
+.c-tag{display:inline-flex;align-items:center;min-height:var(--size-xs);padding-inline:var(--space-03);border-radius:var(--radius-max);background:var(--highlight);color:var(--text-primary);font:var(--type-label-01);letter-spacing:var(--tracking-01);white-space:nowrap}
+.c-tag--neutral{background:var(--layer-selected-01)}
+.c-notice{padding:var(--space-05);background:var(--layer-01);border-inline-start:var(--space-02) solid var(--support-info)}
+.c-notice--error{border-color:var(--support-error)}
+.c-notice--success{border-color:var(--support-success)}
+.c-notice--warning{border-color:var(--support-warning)}
+
+.u-sr-only{position:absolute;width:var(--border-thin);height:var(--border-thin);overflow:hidden;clip-path:inset(50%);white-space:nowrap}

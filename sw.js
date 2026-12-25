@@ -1,8 +1,17 @@
-/* O Passo Digital — service worker (funcionamento offline) */
-const CACHE = 'passo-digital-v2.0.0';
+/* MarchaKin — service worker (funcionamento offline) */
+const CACHE = 'marchakin-v2.1.0';
+// Outros apps no mesmo domínio têm caches próprios: apagar só os deste.
+const OWN = /^(marchakin|passo-digital)-/;
 const APP_SHELL = [
   './',
   './index.html',
+  './app.css',
+  './design/tokens.css',
+  './design/base.css',
+  './design/fonts/ibm-plex-sans-latin-300-normal.woff2',
+  './design/fonts/ibm-plex-sans-latin-400-normal.woff2',
+  './design/fonts/ibm-plex-sans-latin-600-normal.woff2',
+  './design/fonts/ibm-plex-mono-latin-400-normal.woff2',
   './app.js',
   './gait-analysis.js',
   './manifest.webmanifest',
@@ -26,7 +35,7 @@ self.addEventListener('install', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE && OWN.test(k)).map((k) => caches.delete(k)))).then(() => self.clients.claim()),
   );
 });
 

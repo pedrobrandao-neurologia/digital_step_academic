@@ -1,0 +1,208 @@
+/* tokens.css — ÚNICO arquivo onde valores literais são permitidos.
+   Gerado dos pacotes oficiais @carbon/layout 11.65.0, @carbon/type 11.73.0,
+   @carbon/themes 11.88.0 e @carbon/motion. Não editar à mão nem redefinir em outro arquivo.
+   Itens marcados [projeto] são decisões locais, não valores do Carbon. */
+@font-face{font-family:"IBM Plex Sans";font-weight:300;font-style:normal;font-display:swap;src:url("fonts/ibm-plex-sans-latin-300-normal.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-style:normal;font-display:swap;src:url("fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;font-style:normal;font-display:swap;src:url("fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-style:normal;font-display:swap;src:url("fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2")}
+
+:root{
+  /* Espaçamento */
+  --space-00:0;
+  --space-01:0.125rem; /* 2px */
+  --space-02:0.25rem; /* 4px */
+  --space-03:0.5rem; /* 8px */
+  --space-04:0.75rem; /* 12px */
+  --space-05:1rem; /* 16px */
+  --space-06:1.5rem; /* 24px */
+  --space-07:2rem; /* 32px */
+  --space-08:2.5rem; /* 40px */
+  --space-09:3rem; /* 48px */
+  --space-10:4rem; /* 64px */
+  --space-11:5rem; /* 80px */
+  --space-12:6rem; /* 96px */
+  --space-13:10rem; /* 160px */
+
+  /* Altura de componentes */
+  --size-xs:1.5rem; /* 24px */
+  --size-sm:2rem; /* 32px */
+  --size-md:2.5rem; /* 40px */
+  --size-lg:3rem; /* 48px */
+  --size-xl:4rem; /* 64px */
+  --size-2xl:5rem; /* 80px */
+  --size-icon-01:1rem;
+  --size-icon-02:1.25rem;
+  --size-control:var(--size-md); /* [projeto] vira lg em telas de toque */
+
+  /* Raio */
+  --radius-00:0px;
+  --radius-02:0.125rem;
+  --radius-04:0.25rem;
+  --radius-08:0.5rem;
+  --radius-16:1rem;
+  --radius-24:1.5rem;
+  --radius-max:999999px;
+
+  /* Traço [projeto] */
+  --border-thin:1px;
+  --border-thick:2px;
+
+  /* Breakpoints: referência para JS. Em @media usar o literal em rem. */
+  --bp-sm:20rem;
+  --bp-md:42rem;
+  --bp-lg:66rem;
+  --bp-xlg:82rem;
+  --bp-max:99rem;
+
+  /* Grade */
+  --grid-columns:4;
+  --grid-gutter:var(--space-07);
+  --grid-edge:var(--space-05); /* margem + padding do Carbon somados */
+  --grid-max:99rem;
+  --measure:50ch; /* [projeto] linha de leitura, cerca de 60 caracteres */
+
+  /* Tipografia: sempre font:var(--type-*) + letter-spacing:var(--tracking-*) */
+  --font-sans:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --tracking-01:0.32px; /* estilos de 12px */
+  --tracking-02:0.16px; /* estilos de 14px */
+  --tracking-00:0;
+  --type-label-01:400 0.75rem/1.33333 var(--font-sans); /* 12px */
+  --type-body-compact-01:400 0.875rem/1.28572 var(--font-sans); /* 14px */
+  --type-body-compact-02:400 1rem/1.375 var(--font-sans); /* 16px */
+  --type-body-01:400 0.875rem/1.42857 var(--font-sans); /* 14px */
+  --type-body-02:400 1rem/1.5 var(--font-sans); /* 16px */
+  --type-code-01:400 0.75rem/1.33333 var(--font-mono); /* 12px */
+  --type-heading-compact-01:600 0.875rem/1.28572 var(--font-sans); /* 14px */
+  --type-heading-01:600 0.875rem/1.42857 var(--font-sans); /* 14px */
+  --type-heading-02:600 1rem/1.5 var(--font-sans); /* 16px */
+  --type-heading-03:400 1.25rem/1.4 var(--font-sans); /* 20px */
+  --type-heading-04:400 1.75rem/1.28572 var(--font-sans); /* 28px */
+  --type-heading-05:400 2rem/1.25 var(--font-sans); /* 32px */
+  --type-heading-06:300 2.625rem/1.199 var(--font-sans); /* 42px */
+  --type-control:var(--type-body-compact-01); /* [projeto] vira 16px em toque: evita zoom do iOS */
+  --tracking-control:var(--tracking-02);
+
+  /* Movimento */
+  --duration-fast:110ms;
+  --duration-moderate:240ms;
+  --ease-standard:cubic-bezier(0.2, 0, 0.38, 0.9);
+}
+
+/* Cores: tema White do Carbon */
+:root{
+  color-scheme:light;
+  --background:#ffffff;
+  --layer-01:#f4f4f4;
+  --layer-02:#ffffff;
+  --layer-hover-01:#e8e8e8;
+  --layer-selected-01:#e0e0e0;
+  --field-01:#f4f4f4;
+  --border-subtle-00:#e0e0e0;
+  --border-subtle-01:#c6c6c6;
+  --border-strong-01:#8d8d8d;
+  --text-primary:#161616;
+  --text-secondary:#525252;
+  --text-helper:#6f6f6f;
+  --text-disabled:rgba(22, 22, 22, 0.25);
+  --text-on-color:#ffffff;
+  --link-primary:#0f62fe;
+  --interactive:#0f62fe;
+  --focus:#0f62fe;
+  --focus-inset:#ffffff;
+  --highlight:#d0e2ff;
+  --support-error:#da1e28;
+  --support-success:#24a148;
+  --support-warning:#f1c21b;
+  --support-info:#0043ce;
+  --text-error:#da1e28;
+  --button-primary:#0f62fe;
+  --button-primary-hover:#0050e6;
+  --button-primary-active:#002d9c;
+  --button-secondary:#393939;
+  --button-secondary-hover:#474747;
+  --button-danger:#da1e28;
+  --button-danger-hover:#b81921;
+}
+
+/* Tema Gray 100: automático e por data-theme */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --background:#161616;
+    --layer-01:#262626;
+    --layer-02:#393939;
+    --layer-hover-01:#333333;
+    --layer-selected-01:#393939;
+    --field-01:#262626;
+    --border-subtle-00:#393939;
+    --border-subtle-01:#525252;
+    --border-strong-01:#6f6f6f;
+    --text-primary:#f4f4f4;
+    --text-secondary:#c6c6c6;
+    --text-helper:#a8a8a8;
+    --text-disabled:rgba(244, 244, 244, 0.25);
+    --text-on-color:#ffffff;
+    --link-primary:#78a9ff;
+    --interactive:#4589ff;
+    --focus:#ffffff;
+    --focus-inset:#161616;
+    --highlight:#001d6c;
+    --support-error:#fa4d56;
+    --support-success:#42be65;
+    --support-warning:#f1c21b;
+    --support-info:#4589ff;
+    --text-error:#ff8389;
+    --button-primary:#0f62fe;
+    --button-primary-hover:#0050e6;
+    --button-primary-active:#002d9c;
+    --button-secondary:#6f6f6f;
+    --button-secondary-hover:#5e5e5e;
+    --button-danger:#da1e28;
+    --button-danger-hover:#b81921;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --background:#161616;
+  --layer-01:#262626;
+  --layer-02:#393939;
+  --layer-hover-01:#333333;
+  --layer-selected-01:#393939;
+  --field-01:#262626;
+  --border-subtle-00:#393939;
+  --border-subtle-01:#525252;
+  --border-strong-01:#6f6f6f;
+  --text-primary:#f4f4f4;
+  --text-secondary:#c6c6c6;
+  --text-helper:#a8a8a8;
+  --text-disabled:rgba(244, 244, 244, 0.25);
+  --text-on-color:#ffffff;
+  --link-primary:#78a9ff;
+  --interactive:#4589ff;
+  --focus:#ffffff;
+  --focus-inset:#161616;
+  --highlight:#001d6c;
+  --support-error:#fa4d56;
+  --support-success:#42be65;
+  --support-warning:#f1c21b;
+  --support-info:#4589ff;
+  --text-error:#ff8389;
+  --button-primary:#0f62fe;
+  --button-primary-hover:#0050e6;
+  --button-primary-active:#002d9c;
+  --button-secondary:#6f6f6f;
+  --button-secondary-hover:#5e5e5e;
+  --button-danger:#da1e28;
+  --button-danger-hover:#b81921;
+}
+
+/* Grade por breakpoint */
+@media (min-width:42rem){:root{--grid-columns:8;--grid-edge:var(--space-07)}}
+@media (min-width:66rem){:root{--grid-columns:16}}
+@media (min-width:99rem){:root{--grid-edge:var(--space-08)}}
+
+/* Toque */
+@media (pointer:coarse){:root{--size-control:var(--size-lg);--type-control:var(--type-body-compact-02);--tracking-control:var(--tracking-00)}}
+@media (prefers-reduced-motion:reduce){:root{--duration-fast:0ms;--duration-moderate:0ms}}
